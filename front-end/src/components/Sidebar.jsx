@@ -46,12 +46,27 @@ const icons = {
   ),
 };
 
-const menuItems = [
-  { label: "Dashboard", icon: "dashboard", to: "/" },
-  { label: "My Tickets", icon: "tickets", to: "/tickets" },
-  { label: "Team Performance", icon: "team", to: "/team" },
-  { label: "Reports", icon: "reports", to: "/reports" },
-  { label: "Analytics", icon: "analytics", to: "/analytics" },
+const groups = [
+  {
+    title: "Principal",
+    items: [{ label: "Dashboard", icon: "dashboard", to: "/" }],
+  },
+  {
+    title: "Chamados",
+    items: [{ label: "Meus chamados", icon: "tickets", to: "/tickets" }],
+  },
+  {
+    title: "Gestão",
+    items: [
+      { label: "Equipa", icon: "team", to: "/team" },
+      { label: "Relatórios", icon: "reports", to: "/reports" },
+      { label: "Análises", icon: "analytics", to: "/analytics" },
+    ],
+  },
+  {
+    title: "Pessoal",
+    items: [{ label: "Configurações", icon: "settings", to: "/settings" }],
+  },
 ];
 
 function Icon({ name }) {
@@ -72,14 +87,14 @@ function SidebarLink({ label, icon, to, onClick }) {
   return (
     <NavLink
       className={({ isActive }) =>
-        `sidebar-link${isActive ? " active" : ""}`
+        `sidebar-link${isActive ? " sidebar-link--active" : ""}`
       }
       to={to}
       end={to === "/"}
       onClick={onClick}
     >
       <Icon name={icon} />
-      {label}
+      <span>{label}</span>
     </NavLink>
   );
 }
@@ -90,28 +105,46 @@ export default function Sidebar() {
 
   return (
     <>
-      <aside className={`sidebar${isOpen ? " is-open" : ""}`} id="sidebar">
+      <aside
+        className={`sidebar${isOpen ? " is-open" : ""}`}
+        id="sidebar"
+        aria-label="Navegação principal"
+      >
         <Link className="sidebar-brand" to="/" aria-label="DevDesk">
-          <span>Dev</span>Desk
+          <span className="sidebar-brand__logo">DD</span>
+          <span className="sidebar-brand__copy">
+            <strong>DevDesk</strong>
+            <small>Central de suporte técnico</small>
+          </span>
         </Link>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
-          {menuItems.map((item) => (
-            <SidebarLink key={item.label} {...item} onClick={closeSidebar} />
+          {groups.map((group) => (
+            <div className="sidebar-group" key={group.title}>
+              <p className="sidebar-heading">{group.title}</p>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item.label}>
+                    <SidebarLink
+                      {...item}
+                      onClick={closeSidebar}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          <SidebarLink
-            label="Settings"
-            icon="settings"
-            to="/settings"
+          <button
+            className="sidebar-link sidebar-link--logout"
+            type="button"
             onClick={closeSidebar}
-          />
-          <a className="sidebar-link" href="#" onClick={closeSidebar}>
+          >
             <Icon name="logout" />
-            Logout
-          </a>
+            <span>Sair</span>
+          </button>
         </div>
       </aside>
 

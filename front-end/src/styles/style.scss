@@ -1,130 +1,132 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-$sidebar-width: 240px;
-$sidebar-active: #4d78ff;
+$sidebar-width: 248px;
+$sidebar-background: #0d0f12;
+$sidebar-heading: #888b91;
+$sidebar-text: #c7cad0;
+$sidebar-text-active: #f5f6f7;
+$sidebar-accent: #1784ff;
 
 :root {
-  --sidebar-width: #{$sidebar-width};
-  --sidebar-active: #{$sidebar-active};
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #f4f6f8;
-  color: #20242a;
+  min-height: 100vh;
+  background: #111318;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  z-index: 1000;
-  width: var(--sidebar-width);
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  border-right: 1px solid #e8ebef;
+  width: $sidebar-width;
+  overflow-y: auto;
+  background: $sidebar-background;
+  color: $sidebar-text;
 
   &-brand {
-    height: 64px;
     display: flex;
     align-items: center;
-    padding: 0 20px;
-    color: #20242a;
-    font-size: 1.1rem;
-    font-weight: 700;
+    gap: 12px;
+    height: 72px;
+    padding: 0 16px;
+    color: $sidebar-text-active;
     text-decoration: none;
 
-    span {
-      color: var(--sidebar-active);
+    &__logo {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 9px;
+      background: $sidebar-accent;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    &__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+
+      strong {
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      small {
+        color: #92969d;
+        font-size: 10px;
+        line-height: 1.2;
+      }
     }
   }
 
   &-nav {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px 12px;
+    padding: 2px 12px 18px;
+  }
+
+  &-heading {
+    margin: 16px 0 6px;
+    padding: 0 8px;
+    color: $sidebar-heading;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
   }
 
   &-link {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 42px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    color: #48515b;
-    font-size: 0.9rem;
+    gap: 10px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: $sidebar-text;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
-      background: #f1f4f8;
-      color: #20242a;
+      background: #171b21;
+      color: $sidebar-text-active;
     }
 
-    &.active {
-      background: var(--sidebar-active);
-      color: #fff;
+    &--active {
+      background: #121e31;
+      color: $sidebar-text-active;
+    }
+
+    &--logout {
+      margin-top: 2px;
+      color: #f05d64;
+
+      svg {
+        color: #f05d64;
+      }
     }
 
     svg {
       width: 18px;
       height: 18px;
       flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
     }
-  }
-
-  &-footer {
-    padding: 12px;
-    border-top: 1px solid #e8ebef;
-  }
-
-  &-toggle {
-    display: none;
-  }
-}
-
-main {
-  min-height: 100vh;
-  margin-left: var(--sidebar-width);
-  padding: 24px;
-}
-
-@media (max-width: 767.98px) {
-  .sidebar {
-    width: 220px;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
-
-    &.is-open {
-      transform: translateX(0);
-      box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
-    }
-
-    &-toggle {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 1001;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 42px;
-      border: 0;
-      border-radius: 8px;
-      background: #fff;
-      color: #20242a;
-      box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
-    }
-  }
-
-  main {
-    margin-left: 0;
-    padding-top: 76px;
   }
 }

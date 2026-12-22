@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 
 const icons = {
   dashboard: (
@@ -46,11 +47,11 @@ const icons = {
 };
 
 const menuItems = [
-  { label: "Dashboard", icon: "dashboard", active: true },
-  { label: "My Tickets", icon: "tickets" },
-  { label: "Team Performance", icon: "team" },
-  { label: "Reports", icon: "reports" },
-  { label: "Analytics", icon: "analytics" },
+  { label: "Dashboard", icon: "dashboard", to: "/" },
+  { label: "My Tickets", icon: "tickets", to: "/tickets" },
+  { label: "Team Performance", icon: "team", to: "/team" },
+  { label: "Reports", icon: "reports", to: "/reports" },
+  { label: "Analytics", icon: "analytics", to: "/analytics" },
 ];
 
 function Icon({ name }) {
@@ -67,38 +68,50 @@ function Icon({ name }) {
   );
 }
 
-function SidebarLink({ label, icon, active = false }) {
+function SidebarLink({ label, icon, to, onClick }) {
   return (
-    <a
-      className={`sidebar-link${active ? " active" : ""}`}
-      aria-current={active ? "page" : undefined}
-      href="#"
+    <NavLink
+      className={({ isActive }) =>
+        `sidebar-link${isActive ? " active" : ""}`
+      }
+      to={to}
+      end={to === "/"}
+      onClick={onClick}
     >
       <Icon name={icon} />
       {label}
-    </a>
+    </NavLink>
   );
 }
 
-export default function App() {
+export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
+  const closeSidebar = () => setIsOpen(false);
 
   return (
     <>
       <aside className={`sidebar${isOpen ? " is-open" : ""}`} id="sidebar">
-        <a className="sidebar-brand" href="#" aria-label="DevDesk">
+        <Link className="sidebar-brand" to="/" aria-label="DevDesk">
           <span>Dev</span>Desk
-        </a>
+        </Link>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
           {menuItems.map((item) => (
-            <SidebarLink key={item.label} {...item} />
+            <SidebarLink key={item.label} {...item} onClick={closeSidebar} />
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          <SidebarLink label="Settings" icon="settings" />
-          <SidebarLink label="Logout" icon="logout" />
+          <SidebarLink
+            label="Settings"
+            icon="settings"
+            to="/settings"
+            onClick={closeSidebar}
+          />
+          <a className="sidebar-link" href="#" onClick={closeSidebar}>
+            <Icon name="logout" />
+            Logout
+          </a>
         </div>
       </aside>
 
@@ -122,10 +135,6 @@ export default function App() {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-
-      <main className="p-6">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-      </main>
     </>
   );
 }

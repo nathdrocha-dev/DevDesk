@@ -1,0 +1,131 @@
+import React, { useState } from "react";
+
+const icons = {
+  dashboard: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </>
+  ),
+  tickets: (
+    <>
+      <path d="M4 5h16v14H4z" />
+      <path d="M8 9h8M8 13h5" />
+    </>
+  ),
+  team: (
+    <>
+      <circle cx="9" cy="8" r="4" />
+      <circle cx="17" cy="9" r="3" />
+      <path d="M2 21a7 7 0 0 1 14 0M14 21a5 5 0 0 1 8 0" />
+    </>
+  ),
+  reports: (
+    <>
+      <path d="M6 2h9l4 4v16H6z" />
+      <path d="M14 2v5h5M9 12h6M9 16h6" />
+    </>
+  ),
+  analytics: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="m7 16 4-5 3 3 5-7" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4H21v4h-.1A1.7 1.7 0 0 0 19.4 15z" />
+    </>
+  ),
+  logout: (
+    <path d="M10 17l5-5-5-5M15 12H3M15 3h5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-5" />
+  ),
+};
+
+const menuItems = [
+  { label: "Dashboard", icon: "dashboard", active: true },
+  { label: "My Tickets", icon: "tickets" },
+  { label: "Team Performance", icon: "team" },
+  { label: "Reports", icon: "reports" },
+  { label: "Analytics", icon: "analytics" },
+];
+
+function Icon({ name }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
+
+function SidebarLink({ label, icon, active = false }) {
+  return (
+    <a
+      className={`sidebar-link${active ? " active" : ""}`}
+      aria-current={active ? "page" : undefined}
+      href="#"
+    >
+      <Icon name={icon} />
+      {label}
+    </a>
+  );
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <aside className={`sidebar${isOpen ? " is-open" : ""}`} id="sidebar">
+        <a className="sidebar-brand" href="#" aria-label="DevDesk">
+          <span>Dev</span>Desk
+        </a>
+
+        <nav className="sidebar-nav" aria-label="Navegação principal">
+          {menuItems.map((item) => (
+            <SidebarLink key={item.label} {...item} />
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <SidebarLink label="Settings" icon="settings" />
+          <SidebarLink label="Logout" icon="logout" />
+        </div>
+      </aside>
+
+      <button
+        className="sidebar-toggle"
+        type="button"
+        aria-controls="sidebar"
+        aria-expanded={isOpen}
+        aria-label="Abrir menu"
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <main className="p-6">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+      </main>
+    </>
+  );
+}

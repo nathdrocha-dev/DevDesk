@@ -28,7 +28,9 @@ body {
   position: fixed;
   inset: 0 auto 0 0;
   width: $sidebar-width;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: $sidebar-background;
   color: $sidebar-text;
 
@@ -76,7 +78,9 @@ body {
     display: flex;
     flex: 1;
     flex-direction: column;
+    min-height: 0;
     padding: 2px 12px 18px;
+    overflow-y: auto;
   }
 
   &-group {
@@ -180,6 +184,10 @@ main {
 }
 
 @media (max-width: 767.98px) {
+  .sidebar:not(.is-open) {
+    visibility: hidden;
+  }
+
   .sidebar {
     width: 220px;
     transform: translateX(-100%);

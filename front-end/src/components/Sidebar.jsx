@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
 const icons = {
@@ -58,7 +58,7 @@ const groups = [
   {
     title: "Gestão",
     items: [
-      { label: "Equipa", icon: "team", to: "/team" },
+      { label: "Equipe", icon: "team", to: "/team" },
       { label: "Relatórios", icon: "reports", to: "/reports" },
       { label: "Análises", icon: "analytics", to: "/analytics" },
     ],
@@ -103,14 +103,29 @@ export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const closeSidebar = () => setIsOpen(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   return (
     <>
       <aside
         className={`sidebar${isOpen ? " is-open" : ""}`}
         id="sidebar"
-        aria-label="Navegação principal"
       >
-        <Link className="sidebar-brand" to="/" aria-label="DevDesk">
+        <Link
+          className="sidebar-brand"
+          to="/"
+          aria-label="DevDesk"
+          onClick={closeSidebar}
+        >
           <span className="sidebar-brand__logo">DD</span>
           <span className="sidebar-brand__copy">
             <strong>DevDesk</strong>
@@ -121,8 +136,15 @@ export default function Sidebar() {
         <nav className="sidebar-nav" aria-label="Navegação principal">
           {groups.map((group) => (
             <div className="sidebar-group" key={group.title}>
-              <p className="sidebar-heading">{group.title}</p>
-              <ul>
+              <p
+                className="sidebar-heading"
+                id={`sidebar-${group.title.toLowerCase()}-heading`}
+              >
+                {group.title}
+              </p>
+              <ul
+                aria-labelledby={`sidebar-${group.title.toLowerCase()}-heading`}
+              >
                 {group.items.map((item) => (
                   <li key={item.label}>
                     <SidebarLink
@@ -136,16 +158,6 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        <div className="sidebar-footer">
-          <button
-            className="sidebar-link sidebar-link--logout"
-            type="button"
-            onClick={closeSidebar}
-          >
-            <Icon name="logout" />
-            <span>Sair</span>
-          </button>
-        </div>
       </aside>
 
       <button
@@ -153,7 +165,7 @@ export default function Sidebar() {
         type="button"
         aria-controls="sidebar"
         aria-expanded={isOpen}
-        aria-label="Abrir menu"
+        aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
         onClick={() => setIsOpen((open) => !open)}
       >
         <svg

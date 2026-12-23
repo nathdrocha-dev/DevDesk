@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
 const icons = {
@@ -41,22 +41,22 @@ const icons = {
       <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4H21v4h-.1A1.7 1.7 0 0 0 19.4 15z" />
     </>
   ),
-  logout: (
-    <path d="M10 17l5-5-5-5M15 12H3M15 3h5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-5" />
-  ),
 };
 
 const groups = [
   {
     title: "Principal",
+    id: "sidebar-principal-heading",
     items: [{ label: "Dashboard", icon: "dashboard", to: "/" }],
   },
   {
     title: "Chamados",
+    id: "sidebar-chamados-heading",
     items: [{ label: "Meus chamados", icon: "tickets", to: "/tickets" }],
   },
   {
     title: "Gestão",
+    id: "sidebar-gestao-heading",
     items: [
       { label: "Equipe", icon: "team", to: "/team" },
       { label: "Relatórios", icon: "reports", to: "/reports" },
@@ -65,6 +65,7 @@ const groups = [
   },
   {
     title: "Pessoal",
+    id: "sidebar-pessoal-heading",
     items: [{ label: "Configurações", icon: "settings", to: "/settings" }],
   },
 ];
@@ -101,13 +102,17 @@ function SidebarLink({ label, icon, to, onClick }) {
 
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
+  const toggleRef = useRef(null);
   const closeSidebar = () => setIsOpen(false);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        toggleRef.current?.focus();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -138,12 +143,12 @@ export default function Sidebar() {
             <div className="sidebar-group" key={group.title}>
               <p
                 className="sidebar-heading"
-                id={`sidebar-${group.title.toLowerCase()}-heading`}
+                id={group.id}
               >
                 {group.title}
               </p>
               <ul
-                aria-labelledby={`sidebar-${group.title.toLowerCase()}-heading`}
+                aria-labelledby={group.id}
               >
                 {group.items.map((item) => (
                   <li key={item.label}>
@@ -161,6 +166,7 @@ export default function Sidebar() {
       </aside>
 
       <button
+        ref={toggleRef}
         className="sidebar-toggle"
         type="button"
         aria-controls="sidebar"

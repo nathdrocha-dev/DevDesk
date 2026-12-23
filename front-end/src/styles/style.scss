@@ -132,29 +132,6 @@ body {
       color: $sidebar-text-active;
     }
 
-    &--logout {
-      margin-top: 2px;
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: #f05d64;
-      cursor: pointer;
-
-      svg {
-        color: #f05d64;
-      }
-
-      &:hover,
-      &:focus-visible {
-        background: #171b21;
-        color: #f05d64;
-
-        svg {
-          color: #f05d64;
-        }
-      }
-    }
-
     svg {
       width: 18px;
       height: 18px;
@@ -167,11 +144,6 @@ body {
     }
   }
 
-  &-footer {
-    padding: 12px;
-    border-top: 1px solid #1d2026;
-  }
-
   &-toggle {
     display: none;
   }
@@ -181,21 +153,23 @@ main {
   min-height: 100vh;
   margin-left: $sidebar-width;
   padding: 24px;
+  background: #f4f6f8;
+  color: #0f172a;
+  color-scheme: light;
 }
 
 @media (max-width: 767.98px) {
-  .sidebar:not(.is-open) {
-    visibility: hidden;
-  }
-
   .sidebar {
     width: 220px;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
 
     &.is-open {
       transform: translateX(0);
+      visibility: visible;
       box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+      transition: transform 0.2s ease, visibility 0s linear 0s;
     }
 
     &-toggle {

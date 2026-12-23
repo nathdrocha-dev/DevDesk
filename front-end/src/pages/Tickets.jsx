@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { tickets } from "../data/tickets.js";
 
 const statusLabels = {
@@ -62,15 +63,23 @@ export default function Tickets() {
   );
 
   const counterCards = [
-    { label: "Total", value: counts.total, color: "text-slate-900" },
-    { label: "Abertos", value: counts.aberto, color: "text-sky-700" },
     {
-      label: "Em andamento",
+      label: "Total geral",
+      value: counts.total,
+      color: "text-slate-900",
+    },
+    {
+      label: "Abertos (total)",
+      value: counts.aberto,
+      color: "text-sky-700",
+    },
+    {
+      label: "Em andamento (total)",
       value: counts.em_andamento,
       color: "text-amber-700",
     },
     {
-      label: "Finalizados",
+      label: "Finalizados (total)",
       value: counts.finalizado,
       color: "text-emerald-700",
     },
@@ -88,12 +97,12 @@ export default function Tickets() {
               Acompanhe e filtre os chamados cadastrados.
             </p>
           </div>
-          <button
-            type="button"
+          <Link
+            to="/tickets/new"
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Novo chamado
-          </button>
+          </Link>
         </div>
 
         <section
@@ -146,6 +155,10 @@ export default function Tickets() {
           </label>
         </section>
 
+        <p className="mt-4 text-sm text-slate-500">
+          Exibindo {filteredTickets.length} de {tickets.length}
+        </p>
+
         <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
@@ -157,6 +170,7 @@ export default function Tickets() {
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Data</th>
                   <th className="px-4 py-3 font-semibold">Solicitante</th>
+                  <th className="px-4 py-3 font-semibold">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -193,6 +207,14 @@ export default function Tickets() {
                     <td className="px-4 py-4 text-slate-600">
                       {ticket.requester}
                     </td>
+                    <td className="px-4 py-4">
+                      <Link
+                        to={`/tickets/${ticket.id}`}
+                        className="font-semibold text-blue-600 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        Ver
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -200,7 +222,10 @@ export default function Tickets() {
           </div>
 
           {filteredTickets.length === 0 && (
-            <p className="px-4 py-10 text-center text-sm text-slate-500">
+            <p
+              role="status"
+              className="px-4 py-10 text-center text-sm text-slate-500"
+            >
               Nenhum chamado encontrado com os filtros selecionados.
             </p>
           )}

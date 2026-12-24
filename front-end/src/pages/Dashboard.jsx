@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { tickets } from "../data/tickets.js";
+import { useTickets } from "../context/TicketsContext.jsx";
 
 const statusLabels = {
   aberto: "Aberto",
@@ -27,6 +27,7 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function Dashboard() {
+  const { tickets } = useTickets();
   const counts = {
     total: tickets.length,
     aberto: tickets.filter((ticket) => ticket.status === "aberto").length,

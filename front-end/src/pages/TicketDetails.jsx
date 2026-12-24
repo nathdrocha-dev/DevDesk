@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { tickets } from "../data/tickets.js";
+import { useTickets } from "../context/TicketsContext.jsx";
 
 const statusLabels = {
   aberto: "Aberto",
@@ -35,6 +35,7 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function TicketDetails() {
+  const { tickets } = useTickets();
   const { id } = useParams();
   const ticket = tickets.find((item) => item.id === Number(id));
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { tickets } from "../data/tickets.js";
+import { useTickets } from "../context/TicketsContext.jsx";
 
 const statusLabels = {
   aberto: "Aberto",
@@ -34,6 +34,7 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function Tickets() {
+  const { tickets } = useTickets();
   const [statusFilter, setStatusFilter] = useState("todos");
   const [priorityFilter, setPriorityFilter] = useState("todas");
 
@@ -48,7 +49,7 @@ export default function Tickets() {
         (ticket) => ticket.status === "finalizado",
       ).length,
     }),
-    [],
+    [tickets],
   );
 
   const filteredTickets = useMemo(
@@ -59,7 +60,7 @@ export default function Tickets() {
           (priorityFilter === "todas" ||
             ticket.priority === priorityFilter),
       ),
-    [statusFilter, priorityFilter],
+    [tickets, statusFilter, priorityFilter],
   );
 
   const counterCards = [

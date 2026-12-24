@@ -1,22 +1,46 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTickets } from "../context/TicketsContext.jsx";
 
 export default function NewTicket() {
   const navigate = useNavigate();
+  const { addTicket } = useTickets();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     category: "Hardware",
     priority: "baixa",
   });
+  const [errors, setErrors] = useState({});
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    const nextErrors = {};
+    if (!formData.title.trim()) {
+      nextErrors.title = "Informe o título do chamado.";
+    }
+    if (!formData.description.trim()) {
+      nextErrors.description = "Informe a descrição do chamado.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    addTicket({
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      category: formData.category,
+      priority: formData.priority,
+    });
     window.alert("Chamado criado com sucesso.");
     navigate("/tickets");
   };
@@ -41,29 +65,44 @@ export default function NewTicket() {
         <form
           className="mt-6 space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
           onSubmit={handleSubmit}
+          noValidate
         >
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
             Título
             <input
               name="title"
               type="text"
-              required
               value={formData.title}
               onChange={handleChange}
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? "title-error" : undefined}
               className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
+            {errors.title && (
+              <span id="title-error" className="text-sm text-red-600">
+                {errors.title}
+              </span>
+            )}
           </label>
 
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
             Descrição
             <textarea
               name="description"
-              required
               rows="5"
               value={formData.description}
               onChange={handleChange}
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={
+                errors.description ? "description-error" : undefined
+              }
               className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
+            {errors.description && (
+              <span id="description-error" className="text-sm text-red-600">
+                {errors.description}
+              </span>
+            )}
           </label>
 
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">

@@ -91,7 +91,7 @@ function SidebarLink({ label, icon, to, onClick }) {
         `sidebar-link${isActive ? " sidebar-link--active" : ""}`
       }
       to={to}
-      end={to === "/"}
+      end={to === "/" || to === "/tickets"}
       onClick={onClick}
     >
       <Icon name={icon} />

@@ -25,4 +25,15 @@ const tickets = [
   },
 ];
 
-module.exports = tickets;
+function listTickets() {
+  return tickets.slice();
+}
+
+function getTicketById(id) {
+  return tickets.find((ticket) => ticket.id === id);
+}
+
+module.exports = {
+  listTickets,
+  getTicketById,
+};

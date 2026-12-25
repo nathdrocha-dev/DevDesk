@@ -1,12 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const tickets = require('../data/tickets');
+const { listTickets, getTicketById } = require('../data/tickets');
 router.get('/', (req, res) => {
-  res.status(200).json(tickets);
+  res.status(200).json(listTickets());
 });
 router.get('/:id', (req, res) => {
-  const ticketId = parseInt(req.params.id);
-  const ticket = tickets.find((t) => t.id === ticketId);
+  if (!/^[1-9]\d*$/.test(req.params.id)) {
+    return res.status(400).json({ message: "Id de chamado inválido" });
+  }
+  const ticket = getTicketById(Number(req.params.id));
   if (!ticket) {
     return res.status(404).json({ message: "Chamado não encontrado" });
   }

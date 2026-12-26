@@ -1,6 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const { listTickets, getTicketById } = require('../data/tickets');
+const {
+  listTickets,
+  getTicketById,
+  createTicket,
+} = require('../data/tickets');
+
+const allowedCategories = [
+  "Hardware",
+  "Rede",
+  "Software",
+  "Acesso",
+  "Outro",
+];
+const allowedPriorities = ["baixa", "media", "alta"];
+const allowedStatuses = ["aberto", "em_andamento", "finalizado"];
+
 router.get('/', (req, res) => {
   res.status(200).json(listTickets());
 });
@@ -18,4 +33,45 @@ router.get('/:id', (req, res) => {
   }
   res.status(200).json(ticket);
 });
+
+router.post('/', (req, res) => {
+  const { title, description, category, priority, status } = req.body || {};
+  const requiredFields = [title, description, category, priority];
+
+  if (
+    requiredFields.some(
+      (value) => typeof value !== "string" || value.trim() === "",
+    )
+  ) {
+    return res.status(400).json({
+      message: "Campos obrigatórios: title, description, category, priority",
+    });
+  }
+
+  if (!allowedCategories.includes(category)) {
+    return res.status(400).json({ message: "Categoria inválida" });
+  }
+
+  if (!allowedPriorities.includes(priority)) {
+    return res.status(400).json({ message: "Prioridade inválida" });
+  }
+
+  if (status !== undefined && !allowedStatuses.includes(status)) {
+    return res.status(400).json({ message: "Status inválido" });
+  }
+
+  const ticket = createTicket({
+    id: Date.now(),
+    title: title.trim(),
+    description: description.trim(),
+    category,
+    priority,
+    status: "aberto",
+    createdAt: new Date().toISOString(),
+    requester: "Usuário",
+  });
+
+  res.status(201).json(ticket);
+});
+
 module.exports = router;

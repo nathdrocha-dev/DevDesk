@@ -3,25 +3,31 @@ const tickets = [
     id: 1,
     title: "Computador sem acesso à internet",
     description: "O computador não consegue acessar a rede.",
-    status: "aberto",
+    category: "Rede",
     priority: "alta",
-    category: "rede",
+    status: "aberto",
+    createdAt: "2026-12-22T09:15:00.000Z",
+    requester: "Ana Souza",
   },
   {
     id: 2,
     title: "Impressora não funciona",
     description: "A impressora não está respondendo aos comandos.",
-    status: "em_andamento",
+    category: "Hardware",
     priority: "media",
-    category: "hardware",
+    status: "em_andamento",
+    createdAt: "2026-12-21T14:40:00.000Z",
+    requester: "Carlos Lima",
   },
   {
     id: 3,
     title: "Instalação de software",
     description: "Solicitação de instalação de um programa.",
-    status: "fechado",
+    category: "Software",
     priority: "baixa",
-    category: "software",
+    status: "finalizado",
+    createdAt: "2026-12-20T11:05:00.000Z",
+    requester: "Mariana Costa",
   },
 ];
 
@@ -34,7 +40,13 @@ function getTicketById(id) {
   return ticket ? { ...ticket } : undefined;
 }
 
+function createTicket(ticket) {
+  tickets.unshift(ticket);
+  return { ...ticket };
+}
+
 module.exports = {
   listTickets,
   getTicketById,
+  createTicket,
 };

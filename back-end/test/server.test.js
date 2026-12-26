@@ -59,6 +59,50 @@ function get(path) {
   });
 }
 
+function post(path, body) {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify(body);
+    const request = http.request(
+      `${baseUrl}${path}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload),
+        },
+      },
+      (response) => {
+        let responseBody = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          responseBody += chunk;
+        });
+        response.on("end", () => {
+          let parsedBody;
+          try {
+            parsedBody = JSON.parse(responseBody);
+          } catch {
+            reject(
+              new Error(
+                `Resposta não JSON (HTTP ${response.statusCode}): ${responseBody}`,
+              ),
+            );
+            return;
+          }
+          resolve({
+            status: response.statusCode,
+            body: parsedBody,
+          });
+        });
+      },
+    );
+
+    request.on("error", reject);
+    request.write(payload);
+    request.end();
+  });
+}
+
 test("GET / retorna status online", async () => {
   const response = await get("/");
 
@@ -104,6 +148,67 @@ test("id maior que Number.MAX_SAFE_INTEGER retorna 400", async () => {
 
   assert.equal(response.status, 400);
   assert.deepEqual(response.body, { message: "Id de chamado inválido" });
+});
+
+test("POST /api/tickets cria um chamado", async () => {
+  const response = await post("/api/tickets", {
+    title: "Configurar novo acesso",
+    description: "Criar acesso para um colaborador.",
+    category: "Acesso",
+    priority: "media",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.title, "Configurar novo acesso");
+  assert.equal(response.body.description, "Criar acesso para um colaborador.");
+  assert.equal(response.body.category, "Acesso");
+  assert.equal(response.body.priority, "media");
+  assert.equal(response.body.status, "aberto");
+  assert.equal(response.body.requester, "Usuário");
+  assert.equal(typeof response.body.id, "number");
+  assert.equal(typeof response.body.createdAt, "string");
+});
+
+test("POST /api/tickets rejeita campos obrigatórios faltando", async () => {
+  const response = await post("/api/tickets", {
+    title: "Chamado sem descrição",
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(response.body, {
+    message: "Campos obrigatórios: title, description, category, priority",
+  });
+});
+
+test("POST /api/tickets rejeita valores inválidos", async () => {
+  const invalidPayloads = [
+    {
+      title: "Categoria inválida",
+      description: "Teste",
+      category: "rede",
+      priority: "baixa",
+    },
+    {
+      title: "Prioridade inválida",
+      description: "Teste",
+      category: "Rede",
+      priority: "urgente",
+    },
+    {
+      title: "Status inválido",
+      description: "Teste",
+      category: "Rede",
+      priority: "baixa",
+      status: "fechado",
+    },
+  ];
+
+  for (const payload of invalidPayloads) {
+    const response = await post("/api/tickets", payload);
+    assert.equal(response.status, 400);
+  }
 });
 
 test("rota desconhecida retorna 404 JSON", async () => {

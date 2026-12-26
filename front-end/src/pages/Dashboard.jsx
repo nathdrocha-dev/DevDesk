@@ -27,7 +27,7 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function Dashboard() {
-  const { tickets } = useTickets();
+  const { tickets, loading, error } = useTickets();
   const counts = {
     total: tickets.length,
     aberto: tickets.filter((ticket) => ticket.status === "aberto").length,
@@ -59,6 +59,26 @@ export default function Dashboard() {
   ];
 
   const recentTickets = tickets.slice(0, 4);
+
+  if (loading) {
+    return (
+      <main>
+        <p role="status" className="text-sm text-slate-500">
+          Carregando chamados...
+        </p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <p role="alert" className="text-sm text-red-600">
+          Não foi possível carregar os chamados: {error}
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main>

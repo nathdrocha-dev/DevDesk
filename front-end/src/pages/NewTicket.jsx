@@ -4,7 +4,7 @@ import { useTickets } from "../context/TicketsContext.jsx";
 
 export default function NewTicket() {
   const navigate = useNavigate();
-  const { addTicket } = useTickets();
+  const { addTicket, loading, error } = useTickets();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -19,7 +19,7 @@ export default function NewTicket() {
     setErrors((current) => ({ ...current, [name]: "" }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const nextErrors = {};
@@ -35,14 +35,18 @@ export default function NewTicket() {
       return;
     }
 
-    addTicket({
-      title: formData.title.trim(),
-      description: formData.description.trim(),
-      category: formData.category,
-      priority: formData.priority,
-    });
-    window.alert("Chamado criado com sucesso.");
-    navigate("/tickets");
+    try {
+      await addTicket({
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        category: formData.category,
+        priority: formData.priority,
+      });
+      window.alert("Chamado criado com sucesso.");
+      navigate("/tickets");
+    } catch {
+      return;
+    }
   };
 
   return (
@@ -59,8 +63,14 @@ export default function NewTicket() {
           Novo chamado
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Preencha os dados para simular a criação do chamado.
+          Preencha os dados para criar o chamado.
         </p>
+
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-red-600">
+            {error}
+          </p>
+        )}
 
         <form
           className="mt-6 space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -137,6 +147,7 @@ export default function NewTicket() {
 
           <button
             type="submit"
+            disabled={loading}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Salvar chamado

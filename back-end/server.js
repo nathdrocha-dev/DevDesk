@@ -4,6 +4,25 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 const ticketRoutes = require("./routes/ticketRoutes");
+
+app.use((req, res, next) => {
+  const allowedOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 app.use(express.json());
 app.get("/", (req, res) => {
   res.status(200).json({

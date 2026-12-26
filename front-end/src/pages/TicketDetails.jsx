@@ -35,8 +35,29 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function TicketDetails() {
-  const { tickets } = useTickets();
+  const { tickets, loading, error } = useTickets();
   const { id } = useParams();
+
+  if (loading) {
+    return (
+      <main>
+        <p role="status" className="text-sm text-slate-500">
+          Carregando chamado...
+        </p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <p role="alert" className="text-sm text-red-600">
+          Não foi possível carregar o chamado: {error}
+        </p>
+      </main>
+    );
+  }
+
   const ticket = tickets.find((item) => item.id === Number(id));
 
   if (!ticket) {

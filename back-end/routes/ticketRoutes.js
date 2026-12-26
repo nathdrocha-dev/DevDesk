@@ -8,7 +8,11 @@ router.get('/:id', (req, res) => {
   if (!/^[1-9]\d*$/.test(req.params.id)) {
     return res.status(400).json({ message: "Id de chamado inválido" });
   }
-  const ticket = getTicketById(Number(req.params.id));
+  const ticketId = Number(req.params.id);
+  if (!Number.isSafeInteger(ticketId)) {
+    return res.status(400).json({ message: "Id de chamado inválido" });
+  }
+  const ticket = getTicketById(ticketId);
   if (!ticket) {
     return res.status(404).json({ message: "Chamado não encontrado" });
   }

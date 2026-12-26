@@ -38,9 +38,20 @@ function get(path) {
           body += chunk;
         });
         response.on("end", () => {
+          let parsedBody;
+          try {
+            parsedBody = JSON.parse(body);
+          } catch {
+            reject(
+              new Error(
+                `Resposta não JSON (HTTP ${response.statusCode}): ${body}`,
+              ),
+            );
+            return;
+          }
           resolve({
             status: response.statusCode,
-            body: JSON.parse(body),
+            body: parsedBody,
           });
         });
       })
@@ -86,6 +97,13 @@ test("ids inválidos retornam 400", async () => {
     assert.equal(response.status, 400);
     assert.deepEqual(response.body, { message: "Id de chamado inválido" });
   }
+});
+
+test("id maior que Number.MAX_SAFE_INTEGER retorna 400", async () => {
+  const response = await get("/api/tickets/9007199254740992");
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(response.body, { message: "Id de chamado inválido" });
 });
 
 test("rota desconhecida retorna 404 JSON", async () => {

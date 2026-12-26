@@ -26,11 +26,12 @@ const tickets = [
 ];
 
 function listTickets() {
-  return tickets.slice();
+  return tickets.map((ticket) => ({ ...ticket }));
 }
 
 function getTicketById(id) {
-  return tickets.find((ticket) => ticket.id === id);
+  const ticket = tickets.find((item) => item.id === id);
+  return ticket ? { ...ticket } : undefined;
 }
 
 module.exports = {

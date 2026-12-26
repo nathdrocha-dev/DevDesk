@@ -16,6 +16,11 @@ app.use((req, res) => {
   res.status(404).json({ message: "Rota não encontrada" });
 });
 
+app.use((error, req, res, next) => {
+  console.error("Erro interno do servidor:", error);
+  res.status(500).json({ message: "Erro interno do servidor" });
+});
+
 if (require.main === module) {
   const server = app.listen(port, () => {
     console.log(`Servidor DevDesk rodando na porta ${port}`);
@@ -24,9 +29,10 @@ if (require.main === module) {
   server.on("error", (error) => {
     if (error.code === "EADDRINUSE") {
       console.error(`Falha ao iniciar: porta ${port} já está em uso`);
-      process.exit(1);
+    } else {
+      console.error("Falha ao iniciar o servidor:", error);
     }
-    throw error;
+    process.exit(1);
   });
 }
 

@@ -37,6 +37,9 @@ app.use((req, res) => {
 
 app.use((error, req, res, next) => {
   console.error("Erro interno do servidor:", error);
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "JSON inválido" });
+  }
   res.status(500).json({ message: "Erro interno do servidor" });
 });
 

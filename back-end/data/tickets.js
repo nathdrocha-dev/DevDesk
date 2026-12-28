@@ -41,8 +41,19 @@ function getTicketById(id) {
 }
 
 function createTicket(ticket) {
-  tickets.unshift(ticket);
-  return { ...ticket };
+  const maxId = tickets.reduce(
+    (currentMax, item) => Math.max(currentMax, item.id),
+    0,
+  );
+  const id = maxId + 1;
+
+  if (!Number.isSafeInteger(id)) {
+    throw new Error("Não foi possível gerar id");
+  }
+
+  const createdTicket = { ...ticket, id };
+  tickets.unshift(createdTicket);
+  return { ...createdTicket };
 }
 
 module.exports = {

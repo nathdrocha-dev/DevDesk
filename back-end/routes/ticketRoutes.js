@@ -48,6 +48,21 @@ router.post('/', (req, res) => {
     });
   }
 
+  const trimmedTitle = title.trim();
+  const trimmedDescription = description.trim();
+
+  if (trimmedTitle.length > 120) {
+    return res.status(400).json({
+      message: "Título excede o limite de 120 caracteres",
+    });
+  }
+
+  if (trimmedDescription.length > 2000) {
+    return res.status(400).json({
+      message: "Descrição excede o limite de 2000 caracteres",
+    });
+  }
+
   if (!allowedCategories.includes(category)) {
     return res.status(400).json({ message: "Categoria inválida" });
   }
@@ -61,12 +76,11 @@ router.post('/', (req, res) => {
   }
 
   const ticket = createTicket({
-    id: Date.now(),
-    title: title.trim(),
-    description: description.trim(),
+    title: trimmedTitle,
+    description: trimmedDescription,
     category,
     priority,
-    status: "aberto",
+    status: "aberto", // Status enviado pelo cliente é descartado.
     createdAt: new Date().toISOString(),
     requester: "Usuário",
   });

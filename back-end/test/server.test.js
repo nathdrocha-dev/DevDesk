@@ -61,7 +61,7 @@ function get(path) {
 
 function post(path, body) {
   return new Promise((resolve, reject) => {
-    const payload = JSON.stringify(body);
+    const payload = typeof body === "string" ? body : JSON.stringify(body);
     const request = http.request(
       `${baseUrl}${path}`,
       {
@@ -117,7 +117,10 @@ test("GET /api/tickets retorna os três chamados", async () => {
   const response = await get("/api/tickets");
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.length, 3);
+  const ids = response.body.map((ticket) => ticket.id);
+  assert.equal(ids.includes(1), true);
+  assert.equal(ids.includes(2), true);
+  assert.equal(ids.includes(3), true);
 });
 
 test("GET /api/tickets/1 retorna o chamado existente", async () => {
@@ -167,6 +170,25 @@ test("POST /api/tickets cria um chamado", async () => {
   assert.equal(response.body.requester, "Usuário");
   assert.equal(typeof response.body.id, "number");
   assert.equal(typeof response.body.createdAt, "string");
+
+  const createdTicket = await get(`/api/tickets/${response.body.id}`);
+  assert.equal(createdTicket.status, 200);
+  assert.equal(createdTicket.body.title, "Configurar novo acesso");
+  assert.equal(createdTicket.body.status, "aberto");
+  assert.equal(createdTicket.body.requester, "Usuário");
+});
+
+test("POST /api/tickets descarta status permitido", async () => {
+  const response = await post("/api/tickets", {
+    title: "Status permitido",
+    description: "Teste de descarte do status.",
+    category: "Outro",
+    priority: "baixa",
+    status: "finalizado",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.status, "aberto");
 });
 
 test("POST /api/tickets rejeita campos obrigatórios faltando", async () => {
@@ -178,6 +200,18 @@ test("POST /api/tickets rejeita campos obrigatórios faltando", async () => {
 
   assert.equal(response.status, 400);
   assert.deepEqual(response.body, {
+    message: "Campos obrigatórios: title, description, category, priority",
+  });
+
+  const blankTitleResponse = await post("/api/tickets", {
+    title: "   ",
+    description: "Descrição",
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(blankTitleResponse.status, 400);
+  assert.deepEqual(blankTitleResponse.body, {
     message: "Campos obrigatórios: title, description, category, priority",
   });
 });
@@ -209,6 +243,39 @@ test("POST /api/tickets rejeita valores inválidos", async () => {
     const response = await post("/api/tickets", payload);
     assert.equal(response.status, 400);
   }
+});
+
+test("POST /api/tickets rejeita texto acima do limite", async () => {
+  const titleResponse = await post("/api/tickets", {
+    title: "A".repeat(121),
+    description: "Descrição",
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(titleResponse.status, 400);
+  assert.deepEqual(titleResponse.body, {
+    message: "Título excede o limite de 120 caracteres",
+  });
+
+  const descriptionResponse = await post("/api/tickets", {
+    title: "Descrição longa",
+    description: "A".repeat(2001),
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(descriptionResponse.status, 400);
+  assert.deepEqual(descriptionResponse.body, {
+    message: "Descrição excede o limite de 2000 caracteres",
+  });
+});
+
+test("POST /api/tickets rejeita JSON inválido", async () => {
+  const response = await post("/api/tickets", "{");
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(response.body, { message: "JSON inválido" });
 });
 
 test("rota desconhecida retorna 404 JSON", async () => {

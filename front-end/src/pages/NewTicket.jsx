@@ -12,6 +12,8 @@ export default function NewTicket() {
     priority: "baixa",
   });
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -35,6 +37,9 @@ export default function NewTicket() {
       return;
     }
 
+    setSaving(true);
+    setSubmitError(null);
+
     try {
       await addTicket({
         title: formData.title.trim(),
@@ -44,8 +49,10 @@ export default function NewTicket() {
       });
       window.alert("Chamado criado com sucesso.");
       navigate("/tickets");
-    } catch {
-      return;
+    } catch (requestError) {
+      setSubmitError(requestError.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -69,6 +76,12 @@ export default function NewTicket() {
         {error && (
           <p role="alert" className="mt-4 text-sm text-red-600">
             {error}
+          </p>
+        )}
+
+        {submitError && (
+          <p role="alert" className="mt-4 text-sm text-red-600">
+            {submitError}
           </p>
         )}
 
@@ -147,7 +160,7 @@ export default function NewTicket() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || saving}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Salvar chamado

@@ -1,34 +1,86 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const TicketsContext = createContext(null);
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:3000/api/tickets";
 
+async function parseResponse(response, fallbackMessage) {
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(fallbackMessage);
+  }
+
+  if (!response.ok) {
+    if (data && typeof data.message === "string") {
+      throw new Error(data.message);
+    }
+    throw new Error(fallbackMessage);
+  }
+
+  return data;
+}
+
+function isTicket(data) {
+  return (
+    data &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    typeof data.id === "number" &&
+    typeof data.title === "string" &&
+    typeof data.description === "string" &&
+    typeof data.category === "string" &&
+    typeof data.priority === "string" &&
+    typeof data.status === "string" &&
+    typeof data.createdAt === "string" &&
+    typeof data.requester === "string"
+  );
+}
+
 export function TicketsProvider({ children }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const requestSequence = useRef(0);
 
   useEffect(() => {
     let active = true;
 
     const loadTickets = async () => {
+      const requestId = ++requestSequence.current;
       setLoading(true);
       setError(null);
 
       try {
         const response = await fetch(API_URL);
-        const data = await response.json();
+        const data = await parseResponse(
+          response,
+          "Não foi possível carregar chamados",
+        );
 
-        if (!response.ok) {
-          throw new Error(data.message || "Não foi possível carregar chamados");
+        if (!Array.isArray(data)) {
+          throw new Error("Não foi possível carregar chamados");
         }
 
-        if (active) setTickets(data);
+        if (active && requestId === requestSequence.current) {
+          setTickets(data);
+        }
       } catch (requestError) {
-        if (active) setError(requestError.message);
+        if (active && requestId === requestSequence.current) {
+          setError(requestError.message);
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active && requestId === requestSequence.current) {
+          setLoading(false);
+        }
       }
     };
 
@@ -39,8 +91,7 @@ export function TicketsProvider({ children }) {
   }, []);
 
   const addTicket = async (newTicket) => {
-    setLoading(true);
-    setError(null);
+    ++requestSequence.current;
 
     try {
       const response = await fetch(API_URL, {
@@ -50,19 +101,19 @@ export function TicketsProvider({ children }) {
         },
         body: JSON.stringify(newTicket),
       });
-      const data = await response.json();
+      const data = await parseResponse(
+        response,
+        "Não foi possível criar o chamado",
+      );
 
-      if (!response.ok) {
-        throw new Error(data.message || "Não foi possível criar o chamado");
+      if (!isTicket(data)) {
+        throw new Error("Não foi possível criar o chamado");
       }
 
       setTickets((currentTickets) => [data, ...currentTickets]);
       return data;
     } catch (requestError) {
-      setError(requestError.message);
       throw requestError;
-    } finally {
-      setLoading(false);
     }
   };
 

@@ -7,7 +7,8 @@ const AppError = require("../errors/AppError");
 
 async function listTickets(req, res, next) {
   try {
-    return res.status(200).json(ticketsService.listTickets());
+    const tickets = await ticketsService.listTickets();
+    return res.status(200).json(tickets);
   } catch (error) {
     return next(error);
   }
@@ -16,7 +17,7 @@ async function listTickets(req, res, next) {
 async function getTicketById(req, res, next) {
   try {
     const ticketId = validateTicketId(req.params.id);
-    const ticket = ticketsService.getTicketById(ticketId);
+    const ticket = await ticketsService.getTicketById(ticketId);
 
     if (!ticket) {
       throw new AppError("Chamado não encontrado", 404);
@@ -31,9 +32,9 @@ async function getTicketById(req, res, next) {
 async function createTicket(req, res, next) {
   try {
     const ticketData = validateCreateTicket(req.body);
-    const ticket = ticketsService.createTicket({
+    const ticket = await ticketsService.createTicket({
       ...ticketData,
-      status: "aberto",
+      status: "aberto", // Status válido do cliente é descartado.
       createdAt: new Date().toISOString(),
       requester: "Usuário",
     });

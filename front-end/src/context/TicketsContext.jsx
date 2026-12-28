@@ -45,6 +45,19 @@ function isTicket(data) {
   );
 }
 
+function isNetworkError(error) {
+  if (!(error instanceof TypeError)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("failed to fetch") ||
+    message.includes("networkerror") ||
+    message.includes("load failed")
+  );
+}
+
 export function TicketsProvider({ children }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -76,7 +89,7 @@ export function TicketsProvider({ children }) {
       } catch (requestError) {
         if (active && requestId === requestSequence.current) {
           setError(
-            requestError instanceof TypeError
+            isNetworkError(requestError)
               ? "Não foi possível conectar à API. Verifique se o backend está em execução."
               : requestError.message,
           );
@@ -115,7 +128,7 @@ export function TicketsProvider({ children }) {
       setTickets((currentTickets) => [data, ...currentTickets]);
       return data;
     } catch (requestError) {
-      if (requestError instanceof TypeError) {
+      if (isNetworkError(requestError)) {
         throw new Error(
           "Não foi possível conectar à API. Verifique se o backend está em execução.",
         );

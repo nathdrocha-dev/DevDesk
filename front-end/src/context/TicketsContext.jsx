@@ -75,7 +75,11 @@ export function TicketsProvider({ children }) {
         }
       } catch (requestError) {
         if (active && requestId === requestSequence.current) {
-          setError(requestError.message);
+          setError(
+            requestError instanceof TypeError
+              ? "Não foi possível conectar à API. Verifique se o backend está em execução."
+              : requestError.message,
+          );
         }
       } finally {
         if (active && requestId === requestSequence.current) {
@@ -111,6 +115,11 @@ export function TicketsProvider({ children }) {
       setTickets((currentTickets) => [data, ...currentTickets]);
       return data;
     } catch (requestError) {
+      if (requestError instanceof TypeError) {
+        throw new Error(
+          "Não foi possível conectar à API. Verifique se o backend está em execução.",
+        );
+      }
       throw requestError;
     }
   };

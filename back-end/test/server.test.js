@@ -127,7 +127,16 @@ test("GET /api/tickets/1 retorna o chamado existente", async () => {
   const response = await get("/api/tickets/1");
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.id, 1);
+  assert.deepEqual(response.body, {
+    id: 1,
+    title: "Computador sem acesso à internet",
+    description: "O computador não consegue acessar a rede.",
+    category: "Rede",
+    priority: "alta",
+    status: "aberto",
+    createdAt: "2026-12-22T09:15:00.000Z",
+    requester: "Ana Souza",
+  });
 });
 
 test("GET /api/tickets/999 retorna 404", async () => {
@@ -223,12 +232,14 @@ test("POST /api/tickets rejeita valores inválidos", async () => {
       description: "Teste",
       category: "rede",
       priority: "baixa",
+      expectedMessage: "Categoria inválida",
     },
     {
       title: "Prioridade inválida",
       description: "Teste",
       category: "Rede",
       priority: "urgente",
+      expectedMessage: "Prioridade inválida",
     },
     {
       title: "Status inválido",
@@ -236,12 +247,15 @@ test("POST /api/tickets rejeita valores inválidos", async () => {
       category: "Rede",
       priority: "baixa",
       status: "fechado",
+      expectedMessage: "Status inválido",
     },
   ];
 
   for (const payload of invalidPayloads) {
-    const response = await post("/api/tickets", payload);
+    const { expectedMessage, ...ticket } = payload;
+    const response = await post("/api/tickets", ticket);
     assert.equal(response.status, 400);
+    assert.deepEqual(response.body, { message: expectedMessage });
   }
 });
 

@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTickets } from "../context/TicketsContext.jsx";
 
+const TITLE_MAX_LENGTH = 120;
+const DESCRIPTION_MAX_LENGTH = 2000;
+
 export default function NewTicket() {
   const navigate = useNavigate();
   const { addTicket, loading, error } = useTickets();
@@ -30,12 +33,12 @@ export default function NewTicket() {
     const nextErrors = {};
     if (!trimmedTitle) {
       nextErrors.title = "Informe o título do chamado.";
-    } else if (trimmedTitle.length > 120) {
+    } else if (trimmedTitle.length > TITLE_MAX_LENGTH) {
       nextErrors.title = "Título excede o limite de 120 caracteres";
     }
     if (!trimmedDescription) {
       nextErrors.description = "Informe a descrição do chamado.";
-    } else if (trimmedDescription.length > 2000) {
+    } else if (trimmedDescription.length > DESCRIPTION_MAX_LENGTH) {
       nextErrors.description =
         "Descrição excede o limite de 2000 caracteres";
     }
@@ -81,6 +84,19 @@ export default function NewTicket() {
           Preencha os dados para criar o chamado.
         </p>
 
+        {loading && (
+          <div
+            role="status"
+            className="mt-4 flex items-center gap-2 text-sm text-slate-500"
+          >
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600"
+            />
+            Carregando chamados...
+          </div>
+        )}
+
         {error && (
           <p role="alert" className="mt-4 text-sm text-red-600">
             {error}
@@ -103,7 +119,7 @@ export default function NewTicket() {
             <input
               name="title"
               type="text"
-              maxLength={120}
+              maxLength={TITLE_MAX_LENGTH}
               value={formData.title}
               onChange={handleChange}
               aria-invalid={Boolean(errors.title)}
@@ -115,6 +131,9 @@ export default function NewTicket() {
                 {errors.title}
               </span>
             )}
+            <span aria-live="polite" className="text-sm text-slate-500">
+              {formData.title.length}/{TITLE_MAX_LENGTH}
+            </span>
           </label>
 
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
@@ -122,7 +141,7 @@ export default function NewTicket() {
             <textarea
               name="description"
               rows="5"
-              maxLength={2000}
+              maxLength={DESCRIPTION_MAX_LENGTH}
               value={formData.description}
               onChange={handleChange}
               aria-invalid={Boolean(errors.description)}
@@ -136,6 +155,9 @@ export default function NewTicket() {
                 {errors.description}
               </span>
             )}
+            <span aria-live="polite" className="text-sm text-slate-500">
+              {formData.description.length}/{DESCRIPTION_MAX_LENGTH}
+            </span>
           </label>
 
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">

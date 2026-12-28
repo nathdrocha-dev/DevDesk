@@ -284,3 +284,58 @@ test("rota desconhecida retorna 404 JSON", async () => {
   assert.equal(response.status, 404);
   assert.deepEqual(response.body, { message: "Rota não encontrada" });
 });
+
+test("POST /api/tickets aceita título com 120 caracteres", async () => {
+  const title = "A".repeat(120);
+  const response = await post("/api/tickets", {
+    title,
+    description: "Descrição válida",
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.title, title);
+});
+
+test("POST /api/tickets aceita descrição com 2000 caracteres", async () => {
+  const description = "A".repeat(2000);
+  const response = await post("/api/tickets", {
+    title: "Descrição longa",
+    description,
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.description, description);
+});
+
+test("POST /api/tickets rejeita descrição só com espaços", async () => {
+  const response = await post("/api/tickets", {
+    title: "Chamado com descrição inválida",
+    description: "   ",
+    category: "Software",
+    priority: "baixa",
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(response.body, {
+    message: "Campos obrigatórios: title, description, category, priority",
+  });
+});
+
+test("POST /api/tickets rejeita JSON acima de 100kb", async () => {
+  const payload = JSON.stringify({
+    title: "Payload grande",
+    description: "A".repeat(110 * 1024),
+    category: "Software",
+    priority: "baixa",
+  });
+  const response = await post("/api/tickets", payload);
+
+  assert.equal(response.status, 413);
+  assert.deepEqual(response.body, {
+    message: "JSON excede o tamanho permitido",
+  });
+});

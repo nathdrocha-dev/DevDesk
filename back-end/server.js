@@ -36,10 +36,15 @@ app.use((req, res) => {
 });
 
 app.use((error, req, res, next) => {
-  console.error("Erro interno do servidor:", error);
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ message: "JSON inválido" });
   }
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({
+      message: "JSON excede o tamanho permitido",
+    });
+  }
+  console.error("Erro interno do servidor:", error);
   res.status(500).json({ message: "Erro interno do servidor" });
 });
 

@@ -91,8 +91,6 @@ export function TicketsProvider({ children }) {
   }, []);
 
   const addTicket = async (newTicket) => {
-    ++requestSequence.current;
-
     try {
       const response = await fetch(API_URL, {
         method: "POST",

@@ -1,5 +1,19 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useTickets } from "../context/TicketsContext.jsx";
+
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000/api/tickets";
+
+function isNetworkError(error) {
+  if (!(error instanceof TypeError)) return false;
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("failed to fetch") ||
+    message.includes("networkerror") ||
+    message.includes("load failed")
+  );
+}
 
 const statusLabels = {
   aberto: "Aberto",
@@ -35,8 +49,70 @@ const formatDate = (date) =>
   }).format(new Date(date));
 
 export default function TicketDetails() {
-  const { tickets, loading, error } = useTickets();
   const { id } = useParams();
+  const [ticket, setTicket] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadTicket = async () => {
+      setLoading(true);
+      setError(null);
+      setTicket(null);
+
+      if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+        setError("Id de chamado inválido");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/${id}`, {
+          signal: controller.signal,
+        });
+        let data;
+
+        try {
+          data = await response.json();
+        } catch {
+          if (response.status === 500) {
+            throw new Error("Erro interno da API. Tente novamente.");
+          }
+          throw new Error("Não foi possível carregar o chamado");
+        }
+
+        if (!response.ok) {
+          if (response.status === 500) {
+            throw new Error("Erro interno da API. Tente novamente.");
+          }
+          if (data && typeof data.message === "string") {
+            throw new Error(data.message);
+          }
+          throw new Error("Não foi possível carregar o chamado");
+        }
+
+        setTicket(data);
+      } catch (requestError) {
+        if (requestError.name === "AbortError") return;
+
+        if (isNetworkError(requestError)) {
+          setError(
+            "Não foi possível conectar à API. Verifique se o backend está em execução.",
+          );
+          return;
+        }
+
+        setError(requestError.message);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    loadTicket();
+    return () => controller.abort();
+  }, [id]);
 
   if (loading) {
     return (
@@ -51,14 +127,20 @@ export default function TicketDetails() {
   if (error) {
     return (
       <main>
-        <p role="alert" className="text-sm text-red-600">
-          Não foi possível carregar o chamado: {error}
-        </p>
+        <div className="mx-auto max-w-2xl">
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+          <Link
+            to="/tickets"
+            className="mt-4 inline-block text-sm font-semibold text-blue-600 hover:text-blue-800"
+          >
+            ← Voltar para chamados
+          </Link>
+        </div>
       </main>
     );
   }
-
-  const ticket = tickets.find((item) => item.id === Number(id));
 
   if (!ticket) {
     return (

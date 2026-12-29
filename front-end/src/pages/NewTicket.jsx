@@ -7,7 +7,7 @@ const DESCRIPTION_MAX_LENGTH = 2000;
 
 export default function NewTicket() {
   const navigate = useNavigate();
-  const { addTicket, loading, error } = useTickets();
+  const { addTicket, error } = useTickets();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -127,7 +127,11 @@ export default function NewTicket() {
               className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
             {errors.title && (
-              <span id="title-error" className="text-sm text-red-600">
+              <span
+                id="title-error"
+                role="alert"
+                className="text-sm text-red-600"
+              >
                 {errors.title}
               </span>
             )}
@@ -151,7 +155,11 @@ export default function NewTicket() {
               className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
             {errors.description && (
-              <span id="description-error" className="text-sm text-red-600">
+              <span
+                id="description-error"
+                role="alert"
+                className="text-sm text-red-600"
+              >
                 {errors.description}
               </span>
             )}
@@ -192,7 +200,7 @@ export default function NewTicket() {
 
           <button
             type="submit"
-            disabled={loading || saving}
+            disabled={saving}
             aria-busy={saving}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >

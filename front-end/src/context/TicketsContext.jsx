@@ -58,6 +58,22 @@ function isNetworkError(error) {
   );
 }
 
+function getErrorMessage(error, fallback) {
+  if (isNetworkError(error)) {
+    return "Não foi possível conectar à API. Verifique se o backend está em execução.";
+  }
+
+  if (
+    error &&
+    typeof error.message === "string" &&
+    error.message.trim()
+  ) {
+    return error.message;
+  }
+
+  return fallback;
+}
+
 export function TicketsProvider({ children }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -89,9 +105,10 @@ export function TicketsProvider({ children }) {
       } catch (requestError) {
         if (active && requestId === requestSequence.current) {
           setError(
-            isNetworkError(requestError)
-              ? "Não foi possível conectar à API. Verifique se o backend está em execução."
-              : requestError.message,
+            getErrorMessage(
+              requestError,
+              "Não foi possível carregar chamados",
+            ),
           );
         }
       } finally {
@@ -128,12 +145,24 @@ export function TicketsProvider({ children }) {
       setTickets((currentTickets) => [data, ...currentTickets]);
       return data;
     } catch (requestError) {
+      const message = getErrorMessage(
+        requestError,
+        "Não foi possível criar o chamado",
+      );
+
       if (isNetworkError(requestError)) {
         throw new Error(
           "Não foi possível conectar à API. Verifique se o backend está em execução.",
         );
       }
-      throw requestError;
+      if (
+        requestError &&
+        typeof requestError.message === "string" &&
+        requestError.message.trim()
+      ) {
+        throw requestError;
+      }
+      throw new Error(message);
     }
   };
 

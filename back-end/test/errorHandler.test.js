@@ -65,3 +65,25 @@ test("headersSent delega ao next", () => {
   assert.equal(res.statusCode, null);
   assert.equal(res.body, undefined);
 });
+
+test("JSON inválido responde 400", () => {
+  const error = { type: "entity.parse.failed" };
+  const res = createResponse();
+
+  errorHandler(error, {}, res, () => {});
+
+  assert.equal(res.statusCode, 400);
+  assert.deepEqual(res.body, { message: "JSON inválido" });
+});
+
+test("JSON grande responde 413", () => {
+  const error = { type: "entity.too.large" };
+  const res = createResponse();
+
+  errorHandler(error, {}, res, () => {});
+
+  assert.equal(res.statusCode, 413);
+  assert.deepEqual(res.body, {
+    message: "JSON excede o tamanho permitido",
+  });
+});

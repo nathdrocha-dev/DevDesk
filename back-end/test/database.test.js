@@ -103,7 +103,7 @@ test("host, user e name só com espaço lançam erro", () => {
   );
 });
 
-test("DB_PORT ausente usa 3306 sem lançar", () => {
+test("DB_PORT ausente usa 3306 sem lançar", async () => {
   const pool = loadDatabase({
     DB_HOST: "localhost",
     DB_USER: "root",
@@ -111,7 +111,13 @@ test("DB_PORT ausente usa 3306 sem lançar", () => {
     DB_NAME: "devdesk",
   });
 
-  assert.equal(typeof pool.getConnection, "function");
+  try {
+    assert.equal(typeof pool.getConnection, "function");
+    assert.equal(pool.pool.config.connectionConfig.port, 3306);
+    assert.equal(pool.pool.config.queueLimit, 20);
+  } finally {
+    await pool.end();
+  }
 });
 
 test("DB_PORT inválido lança erro", () => {
@@ -130,7 +136,7 @@ test("DB_PORT inválido lança erro", () => {
   }
 });
 
-test("pool carrega com DB_PORT=3306", () => {
+test("pool carrega com DB_PORT=3306", async () => {
   const pool = loadDatabase({
     DB_HOST: "localhost",
     DB_PORT: "3306",
@@ -139,5 +145,11 @@ test("pool carrega com DB_PORT=3306", () => {
     DB_NAME: "devdesk",
   });
 
-  assert.equal(typeof pool.getConnection, "function");
+  try {
+    assert.equal(typeof pool.getConnection, "function");
+    assert.equal(pool.pool.config.connectionConfig.port, 3306);
+    assert.equal(pool.pool.config.queueLimit, 20);
+  } finally {
+    await pool.end();
+  }
 });

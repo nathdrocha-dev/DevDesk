@@ -55,6 +55,7 @@ export default function TicketDetails() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
     const controller = new AbortController();
 
     const loadTicket = async () => {
@@ -63,6 +64,7 @@ export default function TicketDetails() {
       setTicket(null);
 
       if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+        if (!active || controller.signal.aborted) return;
         setError("Id de chamado inválido");
         setLoading(false);
         return;
@@ -83,6 +85,12 @@ export default function TicketDetails() {
           throw new Error("Não foi possível carregar o chamado");
         }
 
+        if (!active || controller.signal.aborted) return;
+
+        if (response.status === 404) {
+          return;
+        }
+
         if (!response.ok) {
           if (response.status === 500) {
             throw new Error("Erro interno da API. Tente novamente.");
@@ -96,6 +104,7 @@ export default function TicketDetails() {
         setTicket(data);
       } catch (requestError) {
         if (requestError.name === "AbortError") return;
+        if (!active || controller.signal.aborted) return;
 
         if (isNetworkError(requestError)) {
           setError(
@@ -106,12 +115,15 @@ export default function TicketDetails() {
 
         setError(requestError.message);
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (active && !controller.signal.aborted) setLoading(false);
       }
     };
 
     loadTicket();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [id]);
 
   if (loading) {

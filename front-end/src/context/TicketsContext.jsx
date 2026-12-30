@@ -112,7 +112,7 @@ export function TicketsProvider({ children }) {
           );
         }
       } finally {
-        if (active && requestId === requestSequence.current) {
+        if (active) {
           setLoading(false);
         }
       }
@@ -125,6 +125,8 @@ export function TicketsProvider({ children }) {
   }, []);
 
   const addTicket = async (newTicket) => {
+    const requestId = ++requestSequence.current;
+
     try {
       const response = await fetch(API_URL, {
         method: "POST",
@@ -142,27 +144,17 @@ export function TicketsProvider({ children }) {
         throw new Error("Não foi possível criar o chamado");
       }
 
-      setTickets((currentTickets) => [data, ...currentTickets]);
+      if (requestId === requestSequence.current) {
+        setTickets((currentTickets) => [data, ...currentTickets]);
+      }
       return data;
     } catch (requestError) {
-      const message = getErrorMessage(
-        requestError,
-        "Não foi possível criar o chamado",
+      throw new Error(
+        getErrorMessage(
+          requestError,
+          "Não foi possível criar o chamado",
+        ),
       );
-
-      if (isNetworkError(requestError)) {
-        throw new Error(
-          "Não foi possível conectar à API. Verifique se o backend está em execução.",
-        );
-      }
-      if (
-        requestError &&
-        typeof requestError.message === "string" &&
-        requestError.message.trim()
-      ) {
-        throw requestError;
-      }
-      throw new Error(message);
     }
   };
 

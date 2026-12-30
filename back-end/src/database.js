@@ -29,7 +29,7 @@ const pool = mysql.createPool({
   database: dbName,
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0,
+  queueLimit: 20,
 });
 
 // O service de chamados ainda não usa este pool.

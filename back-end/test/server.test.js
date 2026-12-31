@@ -1,6 +1,77 @@
 const { after, before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
+
+const databasePath = require.resolve("../src/database");
+const seededTickets = [
+  {
+    id: 1,
+    title: "Computador sem acesso à internet",
+    description: "O computador não consegue acessar a rede.",
+    category: "Rede",
+    priority: "alta",
+    status: "aberto",
+    createdAt: "2026-12-22T09:15:00.000Z",
+    requester: "Ana Souza",
+  },
+  {
+    id: 2,
+    title: "Impressora não funciona",
+    description: "A impressora não está respondendo aos comandos.",
+    category: "Hardware",
+    priority: "media",
+    status: "em_andamento",
+    createdAt: "2026-12-21T14:40:00.000Z",
+    requester: "Carlos Lima",
+  },
+  {
+    id: 3,
+    title: "Instalação de software",
+    description: "Solicitação de instalação de um programa.",
+    category: "Software",
+    priority: "baixa",
+    status: "finalizado",
+    createdAt: "2026-12-20T11:05:00.000Z",
+    requester: "Mariana Costa",
+  },
+];
+
+const fakePool = {
+  async query(sql, values) {
+    if (sql.includes("WHERE id = ?")) {
+      const ticket = seededTickets.find((item) => item.id === values[0]);
+      return [ticket ? [{ ...ticket }] : []];
+    }
+
+    return [seededTickets.map((ticket) => ({ ...ticket }))];
+  },
+  async execute(sql, values) {
+    const id =
+      seededTickets.reduce(
+        (currentMax, ticket) => Math.max(currentMax, ticket.id),
+        0,
+      ) + 1;
+    seededTickets.unshift({
+      id,
+      title: values[0],
+      description: values[1],
+      category: values[2],
+      priority: values[3],
+      status: values[4],
+      createdAt: values[5],
+      requester: values[6],
+    });
+    return [{ insertId: id }];
+  },
+};
+
+require.cache[databasePath] = {
+  id: databasePath,
+  filename: databasePath,
+  loaded: true,
+  exports: fakePool,
+};
+
 const app = require("../server");
 
 let server;

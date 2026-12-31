@@ -32,5 +32,4 @@ const pool = mysql.createPool({
   queueLimit: 20,
 });
 
-// O service de chamados ainda não usa este pool.
 module.exports = pool;

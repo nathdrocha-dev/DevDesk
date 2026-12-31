@@ -125,8 +125,6 @@ export function TicketsProvider({ children }) {
   }, []);
 
   const addTicket = async (newTicket) => {
-    const requestId = ++requestSequence.current;
-
     try {
       const response = await fetch(API_URL, {
         method: "POST",
@@ -144,9 +142,11 @@ export function TicketsProvider({ children }) {
         throw new Error("Não foi possível criar o chamado");
       }
 
-      if (requestId === requestSequence.current) {
-        setTickets((currentTickets) => [data, ...currentTickets]);
-      }
+      setTickets((currentTickets) =>
+        currentTickets.some((ticket) => ticket.id === data.id)
+          ? currentTickets
+          : [data, ...currentTickets],
+      );
       return data;
     } catch (requestError) {
       throw new Error(
